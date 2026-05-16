@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLIX | Dark Web Reporting Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- تأثيرات الخلفية -->
+    <canvas id="matrixRain"></canvas>
+    <div class="particles-container" id="particles"></div>
+    <div class="scanlines-overlay"></div>
+    <div class="vignette"></div>
+    <div class="glitch-scan"></div>
+
+    <!-- إشعار منبثق -->
+    <div class="toast-notification" id="toast">
+        <i class="fas fa-skull toast-icon"></i>
+        <div class="toast-content">
+            <span class="toast-title" id="toastTitle">FLIX</span>
+            <span class="toast-message" id="toastMessage"></span>
+        </div>
+        <div class="toast-progress"></div>
+    </div>
+
+    <!-- دايلوج الجمجمة -->
+    <div class="overlay" id="overlay" style="display:none;"></div>
+    <div class="skull-dialog" id="skullDialog" style="display:none;">
+        <div class="dialog-skull">
+            <i class="fas fa-skull"></i>
+            <div class="skull-glitch"></div>
+        </div>
+        <div class="dialog-body">
+            <h3 id="dialogTitle">⚠️ تحذير</h3>
+            <p id="dialogMessage"></p>
+            <button class="btn btn-skull" onclick="closeDialog()">
+                <i class="fas fa-check"></i> فهمت
+            </button>
+        </div>
+    </div>
+
+    <!-- شريط التواصل العلوي -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <a href="https://t.me/SWQX9" target="_blank" class="top-contact telegram">
+                <i class="fab fa-telegram"></i>
+                <span>@SWQX9</span>
+                <span class="live-dot"></span>
+            </a>
+            <a href="https://wa.me/201234567890" target="_blank" class="top-contact whatsapp">
+                <i class="fab fa-whatsapp"></i>
+                <span>واتساب</span>
+                <span class="live-dot green"></span>
+            </a>
+        </div>
+        <div class="top-bar-right">
+            <span class="status-text" id="statusText">🟢 ONLINE</span>
+            <span class="time-text" id="timeText"></span>
+        </div>
+    </div>
+
+    <!-- الحاوية الرئيسية -->
+    <div class="main-wrapper">
+        <!-- شعار FLIX -->
+        <div class="logo-section">
+            <div class="logo-glitch-wrapper">
+                <h1 class="logo-main" data-text="FLIX">FLIX</h1>
+                <div class="logo-shadow"></div>
+                <div class="logo-electric"></div>
+            </div>
+            <div class="logo-subtitle">DARK WEB REPORTING TOOL</div>
+            <div class="logo-version">v4.0 | SCAM EDITION</div>
+        </div>
+
+        <!-- ==================== صفحة تسجيل الدخول ==================== -->
+        <div class="auth-container" id="authContainer">
+            <div class="auth-card">
+                <!-- أنيميشن دخان -->
+                <div class="auth-smoke"></div>
+                
+                <!-- كابتشا -->
+                <div class="captcha-section" id="captchaSection">
+                    <div class="captcha-header">
+                        <i class="fas fa-robot"></i>
+                        <span>Are you human?</span>
+                    </div>
+                    <div class="captcha-display">
+                        <canvas id="captchaCanvas" width="300" height="80"></canvas>
+                        <button class="btn-refresh" onclick="generateCaptcha()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-pen"></i>
+                        <input type="text" id="captchaAnswer" placeholder="Enter the text above">
+                    </div>
+                    <button class="btn btn-red btn-block" onclick="verifyCaptcha()">
+                        <i class="fas fa-shield-alt"></i> Verify
+                    </button>
+                    <p class="error-text" id="captchaError"></p>
+                </div>
+
+                <!-- نموذج الدخول -->
+                <div class="login-section" id="loginSection" style="display:none;">
+                    <div class="auth-tabs">
+                        <button class="auth-tab active" onclick="switchAuthTab('login')">
+                            <i class="fas fa-key"></i> دخول
+                        </button>
+                        <button class="auth-tab" onclick="switchAuthTab('register')">
+                            <i class="fas fa-user-plus"></i> تسجيل
+                        </button>
+                    </div>
+
+                    <!-- دخول -->
+                    <div class="auth-form active" id="loginForm">
+                        <div class="input-group">
+                            <i class="fas fa-user-ninja"></i>
+                            <input type="text" id="loginUsername" placeholder="Username">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginPassword" placeholder="Password">
+                            <i class="fas fa-eye-slash toggle-password" onclick="togglePass('loginPassword', this)"></i>
+                        </div>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberMe"> Remember me
+                        </label>
+                        <button class="btn btn-red btn-block" onclick="loginUser()">
+                            <i class="fas fa-right-to-bracket"></i> Access
+                        </button>
+                    </div>
+
+                    <!-- تسجيل -->
+                    <div class="auth-form" id="registerForm" style="display:none;">
+                        <div class="input-group">
+                            <i class="fas fa-user-ninja"></i>
+                            <input type="text" id="regUsername" placeholder="Choose Username">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="regEmail" placeholder="Email (optional)">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="regPassword" placeholder="Password">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="regPasswordConfirm" placeholder="Confirm Password">
+                        </div>
+                        <button class="btn btn-red btn-block" onclick="registerUser()">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== لوحة التحكم ==================== -->
+        <div class="dashboard-container" id="dashboardContainer" style="display:none;">
+            <!-- الترحيب -->
+            <div class="welcome-banner">
+                <div class="welcome-text">
+                    <h2>Welcome back, <span id="welcomeUser"></span></h2>
+                    <p>Last login: <span id="lastLogin"></span></p>
+                </div>
+                <button class="btn btn-red" onclick="logoutUser()">
+                    <i class="fas fa-sign-out-alt"></i> Exit
+                </button>
+            </div>
+
+            <!-- إحصائيات -->
+            <div class="stats-row">
+                <div class="stat-box">
+                    <i class="fab fa-google"></i>
+                    <span class="stat-value" id="statG">0</span>
+                    <span>Gmail</span>
+                </div>
+                <div class="stat-box">
+                    <i class="fab fa-telegram"></i>
+                    <span class="stat-value" id="statT">0</span>
+                    <span>Telegram</span>
+                </div>
+                <div class="stat-box">
+                    <i class="fab fa-whatsapp"></i>
+                    <span class="stat-value" id="statW">0</span>
+                    <span>WhatsApp</span>
+                </div>
+                <div class="stat-box">
+                    <i class="fas fa-crosshairs"></i>
+                    <span class="stat-value" id="statR">0</span>
+                    <span>Reports</span>
+                </div>
+            </div>
+
+            <!-- تبويبات -->
+            <div class="tab-nav">
+                <button class="tab-btn active" onclick="switchMainTab('accounts', this)">
+                    <i class="fas fa-database"></i> Accounts
+                </button>
+                <button class="tab-btn" onclick="switchMainTab('report', this)">
+                    <i class="fas fa-crosshairs"></i> Report
+                </button>
+                <button class="tab-btn" onclick="switchMainTab('flixgpt', this)">
+                    <i class="fas fa-brain"></i> FLIX GPT
+                </button>
+                <button class="tab-btn" onclick="switchMainTab('exploits', this)">
+                    <i class="fas fa-biohazard"></i> Exploits
+                </button>
+                <button class="tab-btn" onclick="switchMainTab('logs', this)">
+                    <i class="fas fa-scroll"></i> Logs
+                </button>
+            </div>
+
+            <!-- محتوى التبويبات -->
+            <div class="tab-panels">
+                <!-- ====== حسابات ====== -->
+                <div class="tab-panel active" id="tabAccounts">
+                    <div class="add-accounts-grid">
+                        <div class="add-card gmail" onclick="showAddForm('formGmail')">
+                            <i class="fab fa-google"></i>
+                            <h4>Add Gmail</h4>
+                            <small>Max 20 accounts</small>
+                        </div>
+                        <div class="add-card telegram" onclick="showAddForm('formTelegram')">
+                            <i class="fab fa-telegram"></i>
+                            <h4>Add Telegram</h4>
+                            <small>Max 20 accounts</small>
+                        </div>
+                        <div class="add-card whatsapp" onclick="showAddForm('formWhatsapp')">
+                            <i class="fab fa-whatsapp"></i>
+                            <h4>Add WhatsApp</h4>
+                            <small>Max 10 accounts</small>
+                        </div>
+                    </div>
+
+                    <!-- نماذج -->
+                    <div class="add-form-panel" id="formGmail" style="display:none;">
+                        <h5><i class="fab fa-google"></i> Add Gmail Account</h5>
+                        <input type="email" id="gmEmail" placeholder="Email">
+                        <input type="password" id="gmPass" placeholder="App Password">
+                        <button class="btn btn-red" onclick="addGmail()">Add</button>
+                        <button class="btn btn-outline" onclick="document.getElementById('gmFile').click()">Bulk Upload</button>
+                        <input type="file" id="gmFile" accept=".txt" style="display:none;" onchange="bulkGmail(this)">
+                    </div>
+
+                    <div class="add-form-panel" id="formTelegram" style="display:none;">
+                        <h5><i class="fab fa-telegram"></i> Connect Telegram</h5>
+                        <input type="text" id="tgPhone" placeholder="+201xxxxxxxxx">
+                        <button class="btn btn-red" onclick="connectTelegram()">Send Code</button>
+                        <div id="tgCodeDiv" style="display:none; margin-top:10px;">
+                            <input type="text" id="tgCode" placeholder="Verification Code">
+                            <button class="btn btn-red" onclick="verifyTelegram()">Verify</button>
+                        </div>
+                        <div id="tgStatus"></div>
+                    </div>
+
+                    <div class="add-form-panel" id="formWhatsapp" style="display:none;">
+                        <h5><i class="fab fa-whatsapp"></i> Connect WhatsApp</h5>
+                        <input type="text" id="waPhone" placeholder="+201xxxxxxxxx">
+                        <button class="btn btn-green" onclick="connectWhatsapp()">Connect</button>
+                        <div id="waQRDiv" style="display:none; margin-top:10px; text-align:center;">
+                            <div id="waQR"></div>
+                            <p class="qr-hint">Scan with WhatsApp</p>
+                        </div>
+                    </div>
+
+                    <!-- قائمة الحسابات -->
+                    <div class="accounts-list">
+                        <h5><i class="fas fa-server"></i> Connected Accounts</h5>
+                        <div class="filter-row">
+                            <button class="filter active" onclick="filterAccts('all', this)">All</button>
+                            <button class="filter" onclick="filterAccts('gmail', this)"><i class="fab fa-google"></i></button>
+                            <button class="filter" onclick="filterAccts('telegram', this)"><i class="fab fa-telegram"></i></button>
+                            <button class="filter" onclick="filterAccts('whatsapp', this)"><i class="fab fa-whatsapp"></i></button>
+                        </div>
+                        <div class="accts-grid" id="accountsGrid"></div>
+                    </div>
+                </div>
+
+                <!-- ====== تبليغ ====== -->
+                <div class="tab-panel" id="tabReport">
+                    <div class="platform-selector">
+                        <label class="plat-option active" id="platTelegram">
+                            <input type="radio" name="platform" value="telegram" checked onchange="switchPlatform('telegram')">
+                            <i class="fab fa-telegram"></i> Telegram
+                        </label>
+                        <label class="plat-option" id="platWhatsapp">
+                            <input type="radio" name="platform" value="whatsapp" onchange="switchPlatform('whatsapp')">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </label>
+                        <label class="plat-option" id="platGmail">
+                            <input type="radio" name="platform" value="gmail" onchange="switchPlatform('gmail')">
+                            <i class="fab fa-google"></i> Gmail Support
+                        </label>
+                    </div>
+
+                    <div class="report-form">
+                        <div class="input-group">
+                            <i class="fas fa-at"></i>
+                            <input type="text" id="targetUser" placeholder="Target @username / channel / bot">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-message"></i>
+                            <textarea id="reportMessage" placeholder="Report message / complaint text..."></textarea>
+                        </div>
+
+                        <div class="links-section">
+                            <h5><i class="fas fa-link"></i> Target Links</h5>
+                            <div id="linksContainer">
+                                <div class="link-row">
+                                    <input type="url" class="report-link" placeholder="https://t.me/...">
+                                    <button class="btn-add-link" onclick="addLink()"><i class="fas fa-plus"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accounts-select">
+                            <h5><i class="fas fa-check-square"></i> Select Accounts</h5>
+                            <button class="btn btn-sm" onclick="selectAll()">Select All</button>
+                            <button class="btn btn-sm" onclick="deselectAll()">Deselect</button>
+                            <div class="checkbox-list" id="acctsCheckboxes"></div>
+                        </div>
+
+                        <button class="btn btn-report btn-block" id="reportBtn" onclick="startReport()">
+                            <i class="fas fa-skull"></i> EXECUTE REPORT
+                        </button>
+
+                        <!-- عداد التبليغ -->
+                        <div class="report-progress" id="reportProgress" style="display:none;">
+                            <div class="progress-header">
+                                <span>Reporting...</span>
+                                <span id="progressPercent">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <div class="progress-details">
+                                <span>Reports: <b id="progressCount">0</b></span>
+                                <span>Success: <b id="progressSuccess">0</b></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== FLIX GPT ====== -->
+                <div class="tab-panel" id="tabFlixGPT">
+                    <div class="gpt-header">
+                        <i class="fas fa-brain"></i>
+                        <h3>FLIX GPT</h3>
+                        <span>AI Report Generator</span>
+                    </div>
+                    
+                    <div class="gpt-lang-select">
+                        <button class="lang-btn active" onclick="setGPTLang('ar', this)">🇸🇦 العربية</button>
+                        <button class="lang-btn" onclick="setGPTLang('en', this)">🇺🇸 English</button>
+                        <button class="lang-btn" onclick="setGPTLang('ru', this)">🇷🇺 Русский</button>
+                    </div>
+
+                    <div class="gpt-input-area">
+                        <textarea id="gptPrompt" placeholder="Describe what you want to report...&#10;Example: قناة احتيال تنصب على الناس / Scam channel / Мошеннический канал"></textarea>
+                    </div>
+
+                    <div class="gpt-options">
+                        <label><input type="checkbox" id="gptStrong" checked> Strong Language</label>
+                        <label><input type="checkbox" id="gptFormal"> Formal</label>
+                        <label><input type="checkbox" id="gptUrgent" checked> Urgent</label>
+                    </div>
+
+                    <button class="btn btn-red btn-block" onclick="generateGPT()">
+                        <i class="fas fa-wand-magic-sparkles"></i> Generate Report
+                    </button>
+
+                    <div class="gpt-result" id="gptResult" style="display:none;">
+                        <div class="gpt-output" id="gptOutput"></div>
+                        <button class="btn btn-copy" onclick="copyGPT()">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button class="btn btn-red" onclick="useGPT()">
+                            <i class="fas fa-arrow-right"></i> Use This
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ====== ثغرات ====== -->
+                <div class="tab-panel" id="tabExploits">
+                    <div class="exploit-cards">
+                        <div class="exploit-card">
+                            <i class="fas fa-bomb"></i>
+                            <h4>Telegram Mass Report</h4>
+                            <p>Exploit Telegram's report API to mass flag channels</p>
+                            <span class="exploit-status active">Active</span>
+                        </div>
+                        <div class="exploit-card">
+                            <i class="fas fa-bolt"></i>
+                            <h4>WhatsApp Business Spam</h4>
+                            <p>Use WhatsApp Business API loophole</p>
+                            <span class="exploit-status active">Active</span>
+                        </div>
+                        <div class="exploit-card">
+                            <i class="fas fa-fire"></i>
+                            <h4>Gmail Support Flood</h4>
+                            <p>Send multiple reports to Google Support</p>
+                            <span class="exploit-status active">Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== سجلات ====== -->
+                <div class="tab-panel" id="tabLogs">
+                    <div class="logs-container" id="logsContainer">
+                        <p class="empty-logs">No reports yet. Start reporting!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الفوتر -->
+    <div class="footer">
+        <span>FLIX SCAM © 2026</span>
+        <span>|</span>
+        <span>Dev: @SWQX9</span>
+        <span>|</span>
+        <span class="footer-version">v4.0 DARK</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
